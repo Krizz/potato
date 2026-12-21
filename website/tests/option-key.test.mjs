@@ -7,7 +7,7 @@ const quote = {textContent:''};
 const hint = {textContent:'', dataset:{}};
 keycap.setPointerCapture = () => {};
 const win = new EventTarget();
-win.location = { hash: '#wolt' };
+win.location = { hash: '' };
 const phases = [];
 win.addEventListener('optiondemo', e => phases.push(e.detail));
 const doc = new EventTarget();
@@ -41,17 +41,14 @@ assert.equal(hint.textContent, '');
 event(win,'keydown',{...right,repeat:true}); held(true);
 event(win,'keyup',left); held(true);
 event(win,'keyup',right); held(false);
-const menu = phases.at(-1).example;
+const order = phases.at(-1).example;
 event(win,'keydown',left);
 assert.equal(hint.dataset.side, 'left');
 event(win,'keyup',left);
-assert.match(quote.textContent, /Wolt/);
-assert.match(menu.subtitle, /Wolt/);
-assert.equal(menu.items.length, 4);
-for (const {label, value, detail} of menu.items) {
-  assert.ok(label && detail);
-  assert.match(value, /^€\d+\.\d{2}$/);
-}
+assert.equal(quote.textContent, '“Install Uber Eats on my Android phone and order food”');
+assert.equal(order.id, 'uber-eats');
+assert.deepEqual(order.choices, ['Cancel', 'Place order']);
+assert.equal(order.demoResult, 'No order was placed.');
 
 // Mouse/touch hold and cancellation.
 event(keycap,'pointerdown',{button:0,pointerId:1}); held(true);
@@ -109,7 +106,7 @@ event(win,'keydown',cmdRight); event(win,'keyup',cmdRight);
 assert.equal(quote.textContent,before);
 let prior=before;
 const pairs = new Map();
-for (let i=0;i<60;i++) {
+for (let i=0;i<examples.length * 2 + 1;i++) {
   const count = phases.length;
   event(win,'keydown',right);
   const current=quote.textContent;
@@ -128,8 +125,15 @@ for (let i=0;i<60;i++) {
   pairs.set(current, example);
   prior=current;
 }
-assert.equal(pairs.size, 26);
-assert.equal(new Set(pairs.values()).size, 26);
+assert.equal(pairs.size, examples.length);
+assert.equal(new Set(pairs.values()).size, examples.length);
+const menu = pairs.get('“Show me La Mesa’s menu on Wolt.”');
+assert.match(menu.subtitle, /Wolt/);
+assert.equal(menu.items.length, 4);
+for (const {label, value, detail} of menu.items) {
+  assert.ok(label && detail);
+  assert.match(value, /^€\d+\.\d{2}$/);
+}
 assert.match(pairs.get('“Come up with a better app name than potato.”').title, /potato is already perfect/);
 assert.equal(new Set(examples.map(e => e.id)).size, examples.length);
 assert.deepEqual(new Set(examples.map(e => e.layout)), new Set(['answer','code','comparison','list','media','menu','steps']));

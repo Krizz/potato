@@ -16,9 +16,9 @@ function nextPrompt() {
       [promptBag[i],promptBag[j]]=[promptBag[j],promptBag[i]];
     }
     const tail=promptBag.length-1;
-    const preview = examples.find(example => '#' + example.id === window.location.hash);
-    if (!lastPrompt && preview) {
-      const index = promptBag.indexOf(preview);
+    if (!lastPrompt) {
+      const first = examples.find(example => '#' + example.id === window.location.hash) ?? examples[0];
+      const index = promptBag.indexOf(first);
       [promptBag[index], promptBag[tail]] = [promptBag[tail], promptBag[index]];
     } else if (promptBag[tail]===lastPrompt) {
       [promptBag[0],promptBag[tail]]=[promptBag[tail],promptBag[0]];

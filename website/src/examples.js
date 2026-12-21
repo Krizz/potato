@@ -1,5 +1,11 @@
 export const examples = [
   {
+    id: 'uber-eats', prompt: 'Install Uber Eats on my Android phone and order food',
+    layout: 'answer', title: 'Uber Eats installed', subtitle: 'Android · Demo',
+    text: 'Margherita pizza · €14.90', detail: 'Delivery in 25–35 min. Fees included.',
+    choices: ['Cancel', 'Place order'], demoResult: 'No order was placed.'
+  },
+  {
     id: 'flights', prompt: 'Compare Friday flights to Rome under €150.',
     layout: 'comparison', title: 'Tallinn → Rome', subtitle: 'Friday',
     items: [
@@ -118,7 +124,7 @@ export const examples = [
     id: 'message', prompt: 'Text Mia that I’m running ten minutes late.',
     layout: 'answer', title: 'Send to Mia?', subtitle: 'Messages · Demo',
     text: 'Hey Mia, I’m running ten minutes late. See you soon!',
-    choices: ['Cancel', 'Send']
+    choices: ['Cancel', 'Send'], demoResult: 'No message was sent.'
   },
   {
     id: 'pairing', prompt: 'How do I connect my Android over Wi-Fi?',

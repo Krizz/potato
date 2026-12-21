@@ -108,7 +108,7 @@ export function renderExample(root, example) {
       for (const choice of choices) {
         actions.append(button(choice, () => {
           root.replaceChildren(heading(choice === 'Cancel' ? 'Cancelled' : 'Demo complete'),
-            element('p', '', 'No message was sent.'));
+            element('p', '', example.demoResult));
         }));
       }
       root.append(actions);
