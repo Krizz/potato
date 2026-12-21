@@ -727,7 +727,7 @@ private struct VoiceStep: View {
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                         ProviderKeyForm(model: model, provider: choice, forVoice: true).id(choice)
-                        Text("Tap right ⌥ to start or end a conversation. \(choice.rawValue) receives microphone audio and task updates during a call. Voice usage may cost extra.")
+                        Text("Double-tap right ⌥ to start a conversation. Tap once to end it. \(choice.rawValue) receives microphone audio and task updates during a call. Voice usage may cost extra.")
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -885,7 +885,7 @@ private struct TryStep: View {
                         text: "Claude can also use right ⌥. If Claude opens too, change its shortcut in Claude › Settings (⌘,) so only potato reacts.")
             }
             if model.connection.voiceProvider != .off {
-                Bullet(icon: "waveform", text: "Tap right ⌥ to talk with \(model.connection.voiceProvider.rawValue). Tap again to end the conversation.")
+                Bullet(icon: "waveform", text: "Double-tap right ⌥ to talk with \(model.connection.voiceProvider.rawValue). Tap once to end the conversation.")
             }
             Bullet(icon: "hand.tap", text: "During a task, tap right ⌥ to stop it.")
             Text("Prefer typing? Use Run Command… in the menu bar.").font(.callout).foregroundStyle(.secondary)
@@ -1058,7 +1058,7 @@ private struct DoneStep: View {
             Bullet(icon: "option", text: "Hold right ⌥ to talk. Let go to send.")
             Bullet(icon: "hand.tap", text: model.connection.voiceProvider == .off
                    ? "Tap right ⌥ to stop a task."
-                   : "Tap right ⌥ to stop a task, or to start and stop the voice assistant.")
+                   : "Double-tap right ⌥ to start the voice assistant. Tap once to stop a task or conversation.")
             Bullet(icon: "hand.raised", text: "Touch the mouse or keyboard to stop potato at any time.")
             Bullet(icon: "menubar.arrow.up.rectangle", text: "The menu bar icon has typed commands, models and Setup… to come back here.")
             if !model.permissionsReady {

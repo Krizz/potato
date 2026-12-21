@@ -1,8 +1,25 @@
+import AppKit
 import XCTest
 @testable import potato
 
 @MainActor
 final class VoiceAssistantTests: XCTestCase {
+    func testAssistantNeedsTwoConsecutiveIdleTaps() {
+        let key = RightOption()
+        let gap = NSEvent.doubleClickInterval / 2
+        func tap(_ time: TimeInterval, idle: Bool = true) -> RightOption.Gesture {
+            key.gesture(held: 0.06, releasedAt: time, allowDoubleTap: idle)
+        }
+        XCTAssertEqual(tap(1), .tap)
+        XCTAssertEqual(tap(1 + gap), .doubleTap)
+        XCTAssertEqual(tap(1 + 2 * gap), .tap)
+        XCTAssertEqual(tap(1 + 5 * gap), .tap)
+        XCTAssertEqual(tap(1 + 6 * gap, idle: false), .tap)
+        XCTAssertEqual(tap(1 + 7 * gap), .tap)
+        XCTAssertEqual(key.gesture(held: 0.3, releasedAt: 1 + 8 * gap, allowDoubleTap: true), .hold)
+        XCTAssertEqual(tap(1 + 9 * gap), .tap)
+    }
+
     func testRestoringModelAndVoiceChecksPresenceWithoutReadingSecrets() throws {
         let suite = UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

@@ -307,7 +307,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    // MARK: Right Option: hold to talk, tap for the assistant or to stop
+    // MARK: Right Option
 
     private func prepareCommand() {
         guard !agent.isRunning, let apiKey else { return }
@@ -341,9 +341,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    private var canStartWithDoubleTap: Bool {
+        !questionCard.isVisible && !agent.isRunning && assistant.state == .idle && connection.voiceProvider != .off
+    }
+
     private func talkKeyReleased(after held: TimeInterval, at time: TimeInterval) {
         let clip = finishTalk()
-        guard held >= 0.3 else { return talkKeyTapped() }
+        switch rightOption.gesture(held: held, releasedAt: time, allowDoubleTap: canStartWithDoubleTap) {
+        case .tap: return talkKeyTapped()
+        case .doubleTap:
+            agent.discardPreparation()
+            return startAssistant()
+        case .hold: break
+        }
         guard let clip else {
             agent.discardPreparation()
             if !agentBusy { glow.set(.hidden) }
@@ -370,8 +380,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             stop("Stopped")
         } else if assistant.state != .idle {
             assistant.stop()
-        } else if connection.voiceProvider != .off {
-            startAssistant()
         } else {
             glow.set(.hidden)
         }
@@ -659,8 +667,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         menu.addItem(label(Self.menuStatus(statusLine)))
         let hasAssistant = connection.voiceProvider != .off
-        let tapHint = questionCard.isVisible ? "close the card" : (hasAssistant ? "stop or start the assistant" : "stop")
-        menu.addItem(label("Hold right ⌥ to talk · tap to \(tapHint)"))
+        let hint = questionCard.isVisible ? "tap to close the card"
+            : canStartWithDoubleTap ? "double-tap for voice chat" : "tap to stop"
+        menu.addItem(label("Hold right ⌥ to talk · \(hint)"))
         menu.addItem(.separator())
 
         if agent.isRunning {

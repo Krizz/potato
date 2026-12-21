@@ -4,6 +4,7 @@ import AppKit
 /// used as a modifier for typing (õ, ä, …).
 @MainActor
 final class RightOption {
+    enum Gesture { case tap, doubleTap, hold }
     static let keyCode: UInt16 = 61
     /// NX_DEVICERALTKEYMASK: the only way to tell right Option from left in a flagsChanged event.
     private static let rightOptionMask: UInt = 0x40
@@ -12,7 +13,20 @@ final class RightOption {
     var onUp: (_ held: TimeInterval, _ releasedAt: TimeInterval) -> Void = { _, _ in }
     var onCancel: () -> Void = {}
     private var downAt: TimeInterval?
+    private var lastTap: TimeInterval?
     private var monitors: [Any] = []
+
+    func gesture(held: TimeInterval, releasedAt time: TimeInterval, allowDoubleTap: Bool) -> Gesture {
+        let previous = lastTap
+        lastTap = nil
+        guard held < 0.3 else { return .hold }
+        guard allowDoubleTap else { return .tap }
+        if let previous, time > previous, time - previous <= NSEvent.doubleClickInterval {
+            return .doubleTap
+        }
+        lastTap = time
+        return .tap
+    }
 
     func start() {
         let mask: NSEvent.EventTypeMask = [.flagsChanged, .keyDown]
@@ -30,6 +44,7 @@ final class RightOption {
 
     private func handle(_ event: NSEvent) {
         if event.cgEvent?.getIntegerValueField(.eventSourceUserData) == Input.marker { return }
+        if event.keyCode != Self.keyCode { lastTap = nil }
         if event.type == .keyDown {
             if downAt != nil {
                 downAt = nil

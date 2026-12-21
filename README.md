@@ -65,7 +65,7 @@ For spoken replies, choose **Setup → Voice conversations** or **Voice Assistan
 | `task_status` | None | Get the current status |
 | `stop_task` | None | Cancel the task |
 
-Tap right ⌥ to start a conversation. During a task, a tap stops the task. When idle, tap again to end the conversation. The microphone pauses during playback to prevent echo. Idle conversations end after about 45 seconds. Switching to **Off** keeps the saved keys.
+Double-tap right ⌥ to start a conversation. A single tap closes a visible card, stops a running task, or ends the conversation. The microphone pauses during playback to prevent echo. Idle conversations end after about 45 seconds. Switching to **Off** keeps the saved keys.
 
 During a conversation the voice provider receives microphone audio and task updates, including questions and results. The computer model receives delegated requests and screenshots. Each provider may bill for its own usage. Saving a key does not start a call.
 
