@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090b">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Control your Mac by voice. Find a flight to Rome. Text the details from your Android phone.">
+  <title>potato</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/potato.svg?no-inline">
+  <link rel="preload" href="./assets/macbook-full.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <div class="scroll-scene">
+  <main class="landing" aria-label="potato" data-option-held="false" data-command-held="false" data-arrow-held="false" data-hints-hidden="false">
+    <div class="hint-layer">
+    <div class="option-control">
+      <div class="adjacent-key left-option" aria-hidden="true">
+        <span class="key-face">
+          <span class="option-symbol">⌥</span>
+          <span class="option-word">option</span>
+        </span>
+      </div>
+      <div class="adjacent-key left-command" aria-hidden="true">
+        <span class="key-face">
+          <span class="adjacent-symbol">⌘</span>
+          <span class="adjacent-word">command</span>
+        </span>
+      </div>
+      <div class="adjacent-key space-bar" aria-hidden="true"><span class="key-face"></span></div>
+      <div class="adjacent-key command-key" aria-hidden="true">
+        <span class="key-face">
+          <span class="adjacent-symbol">⌘</span>
+          <span class="adjacent-word">command</span>
+        </span>
+      </div>
+      <button type="button" class="option-key" aria-label="Hold right Option for an example prompt and release for a sample reply" title="Hold right Option (⌥)">
+        <span class="key-face" aria-hidden="true">
+          <span class="option-symbol">⌥</span>
+          <span class="option-word">option</span>
+        </span>
+      </button>
+      <span class="option-hint" role="status"></span>
+      <div class="adjacent-key arrow-key" aria-hidden="true">
+        <span class="key-face">
+          <span class="adjacent-symbol">←</span>
+        </span>
+      </div>
+    </div>
+    <div class="intro">
+      <h1>Control your Mac by voice.</h1>
+      <p>Find a flight to Rome.<br>Text the details from your Android phone.</p>
+    </div>
+    <p class="held-quote" aria-live="polite"></p>
+    </div>
+    <div class="device-stack" role="group" aria-label="potato demo on a MacBook Pro. Scroll to reveal the screen or swipe horizontally to tilt the display.">
+      <img class="full-mac" src="./assets/macbook-full.webp" alt="" width="1540" height="1470" loading="eager" decoding="async" fetchpriority="high">
+      <canvas class="scene-canvas" aria-hidden="true"></canvas>
+      <div class="potato-logo" hidden>
+        <img src="./assets/potato-neon.svg" alt="" width="96" height="96" draggable="false">
+        <canvas width="384" height="384" aria-hidden="true"></canvas>
+      </div>
+      <a class="download-cta" href="./potato.dmg" download="potato.dmg" inert>
+        <span class="download-label">Download for macOS<span class="download-arrow" aria-hidden="true"></span></span>
+        <small class="download-size"><!--installer-size--></small>
+      </a>
+      <div class="notch-position">
+        <canvas class="notch-glow" aria-hidden="true" width="780" height="192"></canvas>
+        <div class="notification" inert>
+          <button type="button" aria-label="Dismiss example notification">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M1 11L11 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+          <div class="example" role="status" aria-atomic="true"></div>
+        </div>
+      </div>
+    </div>
+    <footer class="site-footer">
+      <a href="https://github.com/Krizz" target="_blank" rel="noopener noreferrer">
+        Krizz on GitHub
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 10 10 2M3 2h7v7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </footer>
+  </main>
+  </div>
+  <script type="module" src="./src/download.js"></script>
+  <script type="module" src="./src/notch.js"></script>
+  <script type="module" src="./src/option-key.js"></script>
+  <script type="module" src="./src/scroll-reveal.js"></script>
+  <script type="module" src="./src/continuous-display.js"></script>
+  <script type="module" src="./src/logo.js"></script>
+  <script type="module" src="./src/trackpad-tilt.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { MAX_YAW, wheelYawDelta, nextYaw, rimSkew } from '../src/trackpad-tilt.js';
+assert.equal(wheelYawDelta({deltaY:50}),null);
+assert.equal(wheelYawDelta({deltaX:3,deltaY:50}),null);
+assert.equal(wheelYawDelta({deltaX:50,ctrlKey:true}),null);
+assert.ok(wheelYawDelta({deltaX:24,deltaY:3})>0);
+assert.ok(wheelYawDelta({deltaX:-24,deltaY:3})<0);
+assert.ok(wheelYawDelta({deltaY:24,shiftKey:true})>0);
+assert.equal(wheelYawDelta({deltaX:1,deltaMode:1}),wheelYawDelta({deltaX:16}));
+assert.equal(nextYaw(5,5),MAX_YAW);
+assert.equal(nextYaw(-5,-5),-MAX_YAW);
+assert.equal(nextYaw(MAX_YAW,-MAX_YAW),0);
+assert.equal(rimSkew(1440,1600,3700,0),0);
+assert.ok(rimSkew(1440,1600,3700,6)>0);
+assert.ok(Math.abs(rimSkew(1440,1600,3700,6)+rimSkew(1440,1600,3700,-6))<1e-10);
+console.log('Trackpad-axis lock, pinch passthrough, perspective rim alignment, and yaw limits passed.');

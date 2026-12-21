@@ -1,0 +1,604 @@
+:root { color-scheme: dark; background: #08090b; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; min-height: 100%; overscroll-behavior-x: none; }
+body { background: #08090b; }
+html { scrollbar-width: thin; scrollbar-color: #27292d #08090b; }
+.scroll-scene { height: 205vh; height: 205svh; }
+.landing {
+  --display-top: 37%;
+  --display-width: min(94vw, 1550px);
+  --key-height: clamp(50px, 4vw, 56px);
+  --initial-rim: calc(var(--display-top) + var(--display-width) * .02636);
+  --key-center: calc(var(--initial-rim) * .34);
+  --quote-center: calc((var(--initial-rim) + var(--key-center) + var(--key-height) / 2) / 2);
+  position: sticky; top: 0;
+  width: 100%; height: 100vh; height: 100svh;
+  overflow: hidden; isolation: isolate; touch-action: pan-y;
+}
+.device-stack {
+  position: absolute;
+  top: var(--model-top, var(--display-top));
+  left: 50%;
+  transform: translateX(-50%) perspective(var(--model-perspective, 3000px)) rotateY(var(--model-yaw, 0deg));
+  transform-origin: 50% 35%;
+  width: var(--model-width, var(--display-width));
+  aspect-ratio: 2200 / 2100;
+  z-index: 2;
+  pointer-events: none;
+}
+/* On tall displays the fixed-scale lid can fit above the viewport's bottom.
+   Feather the unused lower chassis into the page instead of scaling up or
+   exposing a hard image cut. */
+.landing[data-end-crop="true"] :is(.full-mac, .scene-canvas) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 59%, #000f 61%, #000d 63%, #0007 65%, #0002 67%, transparent 69%);
+  mask-image: linear-gradient(to bottom, #000 59%, #000f 61%, #000d 63%, #0007 65%, #0002 67%, transparent 69%);
+}
+/* One uninterrupted full-model surface. The fallback uses a continuous
+   dithered alpha mask plus an increasing uniform reveal layer. */
+.full-mac, .scene-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; display: block;
+}
+.full-mac {
+  --uniform-reveal: linear-gradient(rgba(0,0,0,var(--reveal,0)), rgba(0,0,0,var(--reveal,0)));
+  --fade: linear-gradient(#000 4.58%, #000000fd 7.51%, #000000f0 10.43%, #000000d5 13.36%, #000000ae 16.28%, #00000080 19.2%, #00000051 22.13%, #0000002a 25.05%, #0000000f 27.98%, #00000002 30.9%, transparent 33.83%);
+  -webkit-mask-image: var(--fade), var(--uniform-reveal);
+  mask-image: var(--fade), var(--uniform-reveal);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+.scene-canvas { opacity: 0; }
+.device-stack[data-render-ready="true"] .scene-canvas { opacity: 1; }
+.device-stack[data-render-ready="true"] .full-mac { visibility: hidden; }
+/* The dithered mask is large and only shows without WebGL, so it is fetched only then. */
+.device-stack[data-render-ready="false"] .full-mac { --fade: url("../assets/fade-mask.png"); }
+.notch-position {
+  position: absolute; top: 0; left: 0; width: 100%;
+  aspect-ratio: 2200 / 740; z-index: 3;
+  pointer-events: none;
+}
+/* The hints are geometrically clipped at the actual top of the lid:
+   as they travel past that edge they visibly disappear behind it. */
+.hint-layer {
+  position: absolute; inset: 0; z-index: 3;
+  pointer-events: none;
+  opacity: var(--hints-opacity, 1);
+  clip-path: polygon(0 0, 100% 0, 100% calc(var(--rim-edge, 100%) + var(--rim-skew, 0px)), 0 calc(var(--rim-edge, 100%) - var(--rim-skew, 0px)));
+}
+.landing[data-hints-hidden="true"] .hint-layer { visibility: hidden; }
+
+.site-footer {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 240ms ease, visibility 240ms;
+}
+.landing[data-footer-visible="true"] .site-footer {
+  opacity: 1;
+  visibility: visible;
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  min-height: 44px;
+  color: #999fa9;
+  font: 500 14px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -.015em;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+.site-footer a:is(:hover, :focus-visible) { color: #f0f1f3; }
+
+.option-control {
+  --key-width: clamp(min(78px, 8vw), 6vw, 88px);
+  --key-gap: min(.7vw, 7px);
+  display: flex;
+  width: max-content;
+  max-width: calc(50vw + var(--key-width) / 2 - 12px);
+  gap: var(--key-gap);
+  position: absolute;
+  top: var(--key-center);
+  left: 50%;
+  transform: translate(calc(-100% + var(--key-width) / 2), -50%);
+  z-index: 3;
+  font: 12px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.option-key, .adjacent-key {
+  --face-border: #42454c;
+  flex-shrink: 0;
+  position: relative;
+  display: block;
+  width: var(--key-width);
+  height: var(--key-height);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: #a4a7ae;
+  font: inherit;
+  padding: 0;
+}
+.option-key {
+  pointer-events: auto;
+  appearance: none;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.key-face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--face-border);
+  border-radius: inherit;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 7px;
+  pointer-events: none;
+  transform-origin: center;
+  transform: perspective(145px) translateZ(0);
+  backface-visibility: hidden;
+  transition: transform 165ms cubic-bezier(.16,.8,.24,1), box-shadow 165ms ease;
+}
+.option-symbol, .adjacent-symbol {
+  font: 21px/1 -apple-system, BlinkMacSystemFont, "Segoe UI Symbol", sans-serif;
+  font-weight: 400;
+  color: #b4b8c0;
+}
+.option-word, .adjacent-word {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+.adjacent-key {
+  pointer-events: none;
+  color: #858991;
+  --face-border: #363940;
+  opacity: .43;
+  transition: opacity 160ms ease;
+}
+.adjacent-symbol { color: #9397a0; }
+.left-option, .left-command, .space-bar { opacity: 0; }
+.space-bar { width: calc(var(--key-width) * 3.3); flex-shrink: 1; }
+.left-command, .command-key { width: calc(var(--key-width) * 1.24); }
+.left-command .adjacent-symbol { align-self: flex-end; margin-right: 11px; }
+.command-key {
+  -webkit-mask-image: linear-gradient(to right, transparent, #0008 26%, #000 68%);
+  mask-image: linear-gradient(to right, transparent, #0008 26%, #000 68%);
+}
+.command-key .adjacent-symbol {
+  align-self: flex-start;
+  margin-left: 11px;
+}
+.arrow-key {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + var(--key-gap));
+  width: calc(var(--key-width) * .78);
+  height: calc(var(--key-height) * .5 - 2px);
+  border-radius: 6px;
+  -webkit-mask-image: linear-gradient(to left, transparent, #0009 30%, #000 78%);
+  mask-image: linear-gradient(to left, transparent, #0009 30%, #000 78%);
+}
+.arrow-key .key-face { padding: 0; gap: 0; }
+.arrow-key .adjacent-symbol { font-size: 18px; }
+.option-key:focus-visible { outline: none; }
+.option-key:focus-visible .key-face { border-color: #b1c2dc; }
+
+.option-hint {
+  position: absolute;
+  left: calc(var(--key-width) / 2 - 4px);
+  bottom: calc(100% + 5px);
+  height: min(46px, 13vw, 7.5vh);
+  aspect-ratio: 212 / 46;
+  overflow: hidden;
+  text-indent: 100%;
+  white-space: nowrap;
+  background: url('../assets/option-hint.svg') center / contain no-repeat;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.option-hint[data-side="right"] {
+  left: calc(100% - var(--key-width) / 2 - 4px);
+  aspect-ratio: 160 / 46;
+  background-image: url('../assets/right-option-hint.svg');
+}
+.option-control:has(.option-hint:not(:empty)) {
+  .option-hint { opacity: 1; }
+  .command-key, .space-bar, .left-command { opacity: .8; mask-image: none; }
+  .left-option { opacity: 1; color: #ffa270; --face-border: #ff9559a8; }
+  .left-option .key-face { background: #ff803516; }
+  .option-key { color: #64b7ff; --face-border: #479fff; }
+  .option-key .key-face { background: #258bff1a; box-shadow: 0 0 20px #248aff24; }
+  .option-symbol { color: inherit; }
+}
+@media (max-height: 480px) {
+  .option-hint { bottom: 100%; height: 26px; transform-origin: bottom left; transform: scaleY(.8); }
+}
+
+/* Press along the keyboard's depth axis, not along the page. The
+   single visible face and border recede together in perspective. */
+.option-control:has(.option-hint:not(:empty)) .left-option .key-face,
+.landing[data-option-held="true"] .option-key .key-face,
+.landing[data-command-held="true"] .command-key .key-face,
+.landing[data-arrow-held="true"] .arrow-key .key-face {
+  transform: perspective(145px) translateZ(-13px);
+  box-shadow: inset 0 1px 3px #000000a6;
+  transition: transform 80ms cubic-bezier(.2,.8,.2,1), box-shadow 80ms ease;
+}
+
+.potato-logo, .download-cta, .intro {
+  position: absolute;
+  top: var(--download-center, 35%);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  -webkit-font-smoothing: antialiased;
+}
+.potato-logo {
+  width: clamp(56px, 12%, 96px);
+}
+.potato-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 7px #38bdf842) drop-shadow(0 0 18px #38bdf825);
+}
+.potato-logo canvas {
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  visibility: hidden;
+}
+.potato-logo[data-ready] img { visibility: hidden; }
+.potato-logo[data-ready] canvas { visibility: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .potato-logo > * { animation: logo-in 850ms ease-out; }
+}
+@keyframes logo-in {
+  from { opacity: 0; }
+}
+.intro {
+  top: var(--quote-center);
+  width: 88%;
+  text-align: center;
+  text-wrap: balance;
+  color: #e2e4e9;
+  font: 400 clamp(14px, 1.24vw, 18px)/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -.02em;
+}
+.intro, .potato-logo {
+  transition: opacity 140ms ease, visibility 140ms;
+}
+.intro h1 {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 32px);
+  font-weight: 500;
+  letter-spacing: -.035em;
+}
+.intro p { margin: 6px 0 0; color: #a7abb5; }
+.intro[inert], .potato-logo[inert] { opacity: 0; visibility: hidden; }
+.download-cta {
+  top: max(var(--download-center, 35%), var(--clearance, 0px));
+  text-decoration: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px 12px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  font: 500 clamp(15px, 1.28vw, 19px)/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  color: #c1c4cb;
+  cursor: pointer;
+  pointer-events: auto;
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 180ms ease 115ms, transform 180ms cubic-bezier(.2,.8,.2,1) 115ms, color 150ms ease, visibility 0s;
+}
+.download-label { display: flex; align-items: center; gap: 10px; }
+.download-cta[aria-disabled] { pointer-events: none; }
+.download-size {
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: #9297a1;
+}
+.download-arrow {
+  position: relative;
+  height: 15px;
+  width: 10px;
+  display: block;
+  color: #8b919a;
+  transition: color 150ms ease;
+}
+.download-arrow::before, .download-arrow::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+}
+.download-arrow::before {
+  top: 1px; bottom: 3px;
+  width: 1.35px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: currentColor;
+}
+.download-arrow::after {
+  bottom: 3px;
+  width: 6px; height: 6px;
+  border-right: 1.35px solid currentColor;
+  border-bottom: 1.35px solid currentColor;
+  transform: translateX(-50%) rotate(45deg);
+}
+.download-cta:hover, .download-cta:focus-visible { color: #f0f1f3; }
+.download-cta:hover .download-arrow, .download-cta:focus-visible .download-arrow {
+  color: #d3d6dc;
+}
+.download-cta:focus-visible { outline: 1px solid #676e79; outline-offset: 3px; }
+.download-cta[inert] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, calc(-50% - 3px));
+  transition: opacity 100ms ease, transform 100ms ease, visibility 0s linear 100ms;
+}
+
+.held-quote {
+  position: absolute;
+  top: var(--quote-center);
+  left: 50%;
+  width: min(760px, calc(100% - 36px));
+  margin: 0;
+  z-index: 3;
+  transform: translate(-50%, calc(-50% + 4px));
+  text-align: center;
+  text-wrap: balance;
+  font: 400 clamp(16px, 1.9vw, 25px)/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -.032em;
+  color: #bfc3cc;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 105ms ease, transform 115ms cubic-bezier(.2,.8,.2,1), visibility 0s linear 105ms;
+}
+.landing:is([data-demo="listening"], [data-demo="thinking"], [data-demo="reply"]) .held-quote {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%);
+  transition: opacity 195ms ease 105ms, transform 210ms cubic-bezier(.2,.8,.2,1) 105ms, visibility 0s;
+}
+
+/* The rendered notch spans x=994…1207, y=90…127 in the 2200×740 camera crop. */
+.notch-glow, .notification {
+  position: absolute;
+  top: 12.16216%;
+  left: 50.02273%;
+  transform: translateX(-50%);
+}
+.notch-glow {
+  width: 11.81818%;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+.landing[data-demo="listening"] .notch-glow,
+.landing[data-demo="thinking"] .notch-glow {
+  opacity: 1;
+  transition-duration: 100ms;
+}
+.notification {
+  --lid: var(--model-width, var(--display-width));
+  --notch-height: calc(var(--lid) * 37 / 2200);
+  --notch-inset: calc(50% - var(--lid) * 106.5 / 2200);
+  width: min(372px, 88%);
+  --room: min(calc(var(--lid) * .54), calc(100svh - var(--model-top, 37vh) - var(--lid) * .041 - 16px));
+  padding: 38px 20px 18px;
+  color: white;
+  background: black;
+  font: 500 14px/1.32 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -.015em;
+  -webkit-font-smoothing: antialiased;
+  clip-path: inset(0 var(--notch-inset) calc(100% - var(--notch-height)) round 0 0 9px 9px);
+  transition: clip-path 320ms cubic-bezier(.4,0,.6,1), visibility 0s 320ms;
+  visibility: hidden;
+  pointer-events: none;
+}
+.notification > * {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.notification:not([inert]) {
+  visibility: visible;
+  pointer-events: auto;
+  clip-path: inset(0 0 0 round 0 0 30px 30px);
+  transition: clip-path 450ms cubic-bezier(.2,.9,.2,1);
+}
+.notification:not([inert]) > * {
+  opacity: 1;
+  transition-duration: 350ms;
+}
+.example {
+  overflow: auto;
+  max-height: calc(var(--room) - 56px);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #444 transparent;
+}
+.notification > button {
+  position: absolute;
+  right: 16px;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: #fff6;
+  cursor: pointer;
+}
+.notification > button:is(:hover, :focus-visible) {
+  color: #fffd;
+  background: #ffffff1a;
+}
+.example h2, .example p, .example pre { margin: 0; }
+.card-heading, .card-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.card-heading { margin-bottom: 12px; }
+.card-heading h2 { font-size: 19px; font-weight: 650; letter-spacing: -.03em; }
+.example small { font-size: 13px; font-weight: 400; color: #b1b1b8; }
+.card-heading small, .card-line strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card-heading small { font-size: 12px; }
+.card-row + .card-row {
+  margin-top: 11px;
+  border-top: 1px solid #ffffff24;
+  padding-top: 11px;
+}
+.card-line strong, [data-layout="comparison"] .card-line { font-weight: 600; }
+.card-row small, .card-detail { display: block; margin-top: 4px; }
+.card-source {
+  display: inline-block;
+  font-size: 12px;
+  text-decoration: none;
+  color: #409cff;
+  margin-top: 4px;
+}
+.card-source::after { content: ' ↗'; }
+.card-source:hover { text-decoration: underline; }
+.example p { text-wrap: pretty; }
+.short-answer { font-size: 21px; letter-spacing: -.025em; }
+.long-answer, .dish { font-size: 16px; }
+.example pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #ffffff19;
+  border-radius: 12px;
+  padding: 12px;
+  font: 13px/1.5 ui-monospace, monospace;
+}
+.example pre + .card-detail { margin-top: 8px; }
+.example button {
+  border: 0;
+  border-radius: 13px;
+  background: #ffffff1c;
+  color: white;
+  font: 600 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.example button:is(:hover, :focus-visible) { background: #ffffff32; }
+.example :is(button,a):focus-visible, .step:has(:focus-visible) {
+  outline: 2px solid #409cff;
+  outline-offset: -2px;
+}
+.card-action { width: 100%; min-height: 34px; margin-top: 12px; }
+.card-list + .card-action::after { content: '⌄'; margin-left: 6px; }
+.card-list + .card-action[aria-expanded=true]::after { content: '⌃'; }
+.menu-items { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.dish-option { display: grid; gap: 3px; padding: 10px 4px; }
+.step { display: flex; gap: 10px; align-items: center; cursor: pointer; position: relative; }
+.step input { position: absolute; opacity: 0; margin: 0; }
+.step-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #ffffff20;
+  font-size: 12px;
+}
+.step input:checked + .step-number { background: #123425; font-size: 0; }
+.step input:checked + .step-number::after { content: '✓'; color: #47df90; font-size: 14px; }
+.step input:checked ~ .card-line { color: #aaaab2; }
+.boarding-pass {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px;
+  background: linear-gradient(110deg, #173357, #226bbd);
+  padding: 16px;
+  border-radius: 12px;
+  color: #ddeeff;
+  font-size: 12px;
+}
+.boarding-pass strong { font-size: 16px; color: white; }
+.boarding-pass strong:nth-child(2) { font-size: 24px; }
+.boarding-pass.large { grid-template-columns: 1fr; text-align: center; }
+.boarding-pass.large strong:nth-child(2) { font-size: 38px; }
+@media (max-width: 650px), (max-height: 540px) {
+  .notification { padding: 28px 14px 14px; font-size: 13px; }
+  .example { max-height: calc(var(--room) - 42px); }
+  .card-heading { margin-bottom: 7px; }
+  .card-heading h2 { font-size: 16px; }
+  .card-row + .card-row { margin-top: 6px; padding-top: 6px; }
+  .card-row small, .card-source { margin-top: 2px; font-size: 12px; }
+  .short-answer { font-size: 18px; }
+  .long-answer, .dish { font-size: 14px; }
+  .card-action { margin-top: 8px; }
+  .dish-option { padding: 7px 3px; }
+  .boarding-pass { padding: 8px; }
+}
+@media (max-width: 600px) {
+  .landing { --display-width: 100vw; --display-top: 42%; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .landing[data-end-crop="true"] .notification {
+    --room: min(340px, calc(100svh - var(--model-top, 42vh) - var(--lid) * .041 - 80px));
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .notification { padding: 16px 14px 12px; }
+  .card-heading { padding-right: 30px; }
+  .example { max-height: calc(var(--room) - 28px); }
+  .card-row + .card-row { margin-top: 4px; padding-top: 4px; }
+  .dish-option { grid-auto-flow: column; gap: 4px; padding: 8px 2px; }
+  .landing { --display-top: max(144px, 32%); --display-width: min(92vw, 1550px); --key-height: 48px; --key-center: calc(var(--initial-rim) * .28); }
+  .intro { font-size: 13px; line-height: 1.2; }
+  .intro h1 { font-size: 18px; }
+  .held-quote { font-size: clamp(14px, 2.2vw, 18px); line-height: 1.15; }
+  .download-cta { min-height: 36px; font-size: 15px; padding: 5px 10px; }
+  .option-key, .command-key { border-radius: 8px; }
+  .option-key .key-face, .command-key .key-face { padding: 5px 7px; gap: 4px; }
+  .option-symbol, .command-key .adjacent-symbol { font-size: 19px; }
+}
+@media (max-width: 780px) {
+  .option-control { --key-height: clamp(32px, 7vw, 48px); }
+  .adjacent-word, .option-word { display: none; }
+  .option-control .adjacent-symbol { align-self: center; margin: 0; }
+  .option-key::after { content: ""; position: absolute; inset: -8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .option-hint, .adjacent-key, .key-face, .notch-glow, .notification, .notification > *, .held-quote, .intro, .potato-logo, .download-cta, .download-arrow, .site-footer { transition: none !important; }
+}
