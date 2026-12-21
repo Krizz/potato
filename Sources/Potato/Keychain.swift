@@ -2,11 +2,11 @@ import Foundation
 import Security
 
 enum Keychain {
-    static let apiKey = "dev.overdive.openrouter"
-    static let openAI = "dev.overdive.openai"
-    static let aboutMe = "dev.overdive.about-me"
-    static let elevenLabs = "dev.overdive.elevenlabs"
-    static let remote = "dev.overdive.remote"
+    static let apiKey = "dev.potato.openrouter"
+    static let openAI = "dev.potato.openai"
+    static let aboutMe = "dev.potato.about-me"
+    static let elevenLabs = "dev.potato.elevenlabs"
+    static let remote = "dev.potato.remote"
 
     static func label(for service: String) -> String {
         switch service {

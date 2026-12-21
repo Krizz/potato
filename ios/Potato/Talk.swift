@@ -187,7 +187,7 @@ final class Talk {
 enum Pairing {
     private static let query: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
-        kSecAttrService as String: "dev.overdive.potato.pairing",
+        kSecAttrService as String: "dev.potato.ios.pairing",
     ]
 
     static func load() -> RemotePairing? {

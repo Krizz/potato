@@ -1,7 +1,7 @@
 import AVFoundation
 import os
 
-private let log = Logger(subsystem: "dev.overdive.Overdive", category: "voice")
+private let log = Logger(subsystem: "dev.potato.mac", category: "voice")
 
 enum VoiceError: LocalizedError {
     case denied, noInput

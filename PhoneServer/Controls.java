@@ -1,4 +1,4 @@
-package dev.overdive;
+package dev.potato;
 
 import android.app.UiAutomation;
 import android.graphics.Rect;
@@ -35,7 +35,7 @@ final class Controls {
     private Tree current = new Tree();
 
     void serve(InputStream in, DataOutputStream out) throws Exception {
-        HandlerThread thread = new HandlerThread("overdive-events");
+        HandlerThread thread = new HandlerThread("potato-events");
         thread.start();
         try {
             Object connection = Class.forName("android.app.UiAutomationConnection").getConstructor().newInstance();

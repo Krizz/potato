@@ -4,9 +4,9 @@ import Foundation
 import VideoToolbox
 import os
 
-private let log = Logger(subsystem: "dev.overdive.Overdive", category: "phone")
+private let log = Logger(subsystem: "dev.potato.mac", category: "phone")
 
-/// Client for Resources/overdive-phone.jar (built from PhoneServer/), which runs on the phone as the shell user.
+/// Client for Resources/potato-phone.jar (built from PhoneServer/), which runs on the phone as the shell user.
 /// Each socket starts with a role byte ('c' control, 'v' video, 'u' UI) answered by one zero byte. Integers are big-endian.
 /// Control: 'T' x1 y1 x2 y2 ms | 'K' count:u8 keycodes | 'X' length utf8, each answered by 0 (done) or 1 (rejected).
 /// UI: signed length + JSON (negative for a preview), 0 refreshes, -1 clears a previous window.
@@ -14,7 +14,7 @@ private let log = Logger(subsystem: "dev.overdive.Overdive", category: "phone")
 /// Video: kind:u8 length payload, where 'S' is device and video size, 'C' H.264 parameter sets and 'F' a frame.
 final class PhoneServer: @unchecked Sendable {
     private let process = Process()
-    private let queue = DispatchQueue(label: "dev.overdive.phone-control", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "dev.potato.phone-control", qos: .userInitiated)
     private var control: Int32 = -1
     private var video: Int32 = -1
 
@@ -31,23 +31,23 @@ final class PhoneServer: @unchecked Sendable {
     private init() {}
 
     static func start(adb: String, serial: String,
-                      jar: URL? = Bundle.main.url(forResource: "overdive-phone", withExtension: "jar")) async throws -> PhoneServer {
+                      jar: URL? = Bundle.main.url(forResource: "potato-phone", withExtension: "jar")) async throws -> PhoneServer {
         guard let jar else {
             throw PhoneError.failed("phone server not bundled")
         }
         let hash = SHA256.hash(data: try Data(contentsOf: jar)).prefix(6).map { String(format: "%02x", $0) }.joined()
-        let remote = "/data/local/tmp/overdive-\(hash).jar"
-        let socket = "overdive_\(UInt32.random(in: 0...UInt32.max))"
+        let remote = "/data/local/tmp/potato-\(hash).jar"
+        let socket = "potato_\(UInt32.random(in: 0...UInt32.max))"
         if (try? await run(adb, ["-s", serial, "shell", "test -f \(remote)"])) == nil {
             try Task.checkCancellation()
-            _ = try? await run(adb, ["-s", serial, "shell", "rm -f /data/local/tmp/overdive-*.jar"])
+            _ = try? await run(adb, ["-s", serial, "shell", "rm -f /data/local/tmp/potato-*.jar"])
             _ = try await run(adb, ["-s", serial, "push", jar.path, remote])
         }
         try Task.checkCancellation()
         let server = PhoneServer()
         let process = server.process
         process.executableURL = URL(fileURLWithPath: adb)
-        process.arguments = ["-s", serial, "shell", "CLASSPATH=\(remote) app_process / dev.overdive.Server \(socket)"]
+        process.arguments = ["-s", serial, "shell", "CLASSPATH=\(remote) app_process / dev.potato.Server \(socket)"]
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
         do {

@@ -39,7 +39,7 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 mkdir -p "$APP/Contents/Resources"
 cp Resources/AppIcon.icns Resources/PotatoTemplate*.png "$APP/Contents/Resources/"
 cp Resources/PotatoTemplate.svg "$APP/Contents/Resources/PotatoMark.svg"
-cp Resources/overdive-phone.jar "$APP/Contents/Resources/overdive-phone.jar"
+cp Resources/potato-phone.jar "$APP/Contents/Resources/potato-phone.jar"
 
 if [ "${1:-}" = --release ]; then
     codesign --force --sign "$IDENTITY" --timestamp --options runtime --entitlements Resources/Release.entitlements "$APP"
@@ -59,7 +59,7 @@ ln -s /Applications "$STAGE/Applications"
 hdiutil create -quiet -volname potato -srcfolder "$STAGE" -fs HFS+ -format ULMO "$DMG"
 rm -rf "$STAGE"
 if [ "${1:-}" = --release ]; then
-    codesign --force --sign "$IDENTITY" --timestamp --identifier dev.overdive.Overdive.dmg "$DMG"
+    codesign --force --sign "$IDENTITY" --timestamp --identifier dev.potato.mac.dmg "$DMG"
     exec ./scripts/notarize.sh
 fi
 codesign --force --sign "${IDENTITY:--}" "$DMG"
@@ -79,7 +79,6 @@ fi
 
 echo "Built $APP, build/potato.zip and $DMG"
 if [ "${1:-}" = "--run" ]; then
-    pkill -x Overdive 2>/dev/null || true
     pkill -x potato 2>/dev/null || true
     open "$APP"
 fi

@@ -7,13 +7,13 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "potato",
-            path: "Sources/Overdive",
+            path: "Sources/Potato",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(
             name: "potatoTests",
             dependencies: ["potato"],
-            path: "Tests/OverdiveTests",
+            path: "Tests",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
     ]

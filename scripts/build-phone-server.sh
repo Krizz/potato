@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuilds Resources/overdive-phone.jar from PhoneServer/. Run only after changing the Java; the jar is committed.
+# Rebuilds Resources/potato-phone.jar from PhoneServer/. Run only after changing the Java; the jar is committed.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -15,6 +15,6 @@ trap 'rm -rf "$OUT"' EXIT
 "$D8" --release --min-api 26 --lib "$ANDROID_JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class')
 # A fixed timestamp keeps the jar byte-identical across rebuilds, so phones only receive real changes.
 touch -t 198001010000 "$OUT/classes.dex"
-rm -f Resources/overdive-phone.jar
-(cd "$OUT" && zip -q -X "$OLDPWD/Resources/overdive-phone.jar" classes.dex)
-ls -l Resources/overdive-phone.jar
+rm -f Resources/potato-phone.jar
+(cd "$OUT" && zip -q -X "$OLDPWD/Resources/potato-phone.jar" classes.dex)
+ls -l Resources/potato-phone.jar

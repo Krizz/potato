@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let log = Logger(subsystem: "dev.overdive.Overdive", category: "model")
+private let log = Logger(subsystem: "dev.potato.mac", category: "model")
 
 struct ToolCall {
     var id: String

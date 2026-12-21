@@ -5,7 +5,7 @@ import CryptoKit
 import os
 import SwiftUI
 
-private let log = Logger(subsystem: "dev.overdive.Overdive", category: "remote")
+private let log = Logger(subsystem: "dev.potato.mac", category: "remote")
 
 /// Lets paired phones run tasks through the relay; see `RemoteWire` for why the relay can't read or forge them.
 @MainActor

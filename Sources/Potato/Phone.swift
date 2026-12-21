@@ -1,7 +1,7 @@
 import AppKit
 import os
 
-private let log = Logger(subsystem: "dev.overdive.Overdive", category: "phone")
+private let log = Logger(subsystem: "dev.potato.mac", category: "phone")
 
 enum PhoneError: LocalizedError {
     case noADB, noDevice, timeout, failed(String), badImage, rejected
@@ -34,7 +34,7 @@ final class ADBSession: @unchecked Sendable {
     private let process = Process()
     private let input = Pipe()
     private let output = Pipe()
-    private let queue = DispatchQueue(label: "dev.overdive.adb", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "dev.potato.adb", qos: .userInitiated)
 
     init(path: String, arguments: [String]) throws {
         process.executableURL = URL(fileURLWithPath: path)

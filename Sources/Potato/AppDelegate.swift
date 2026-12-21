@@ -1,7 +1,7 @@
 import AppKit
 import os
 
-private let log = Logger(subsystem: "dev.overdive.Overdive", category: "voice")
+private let log = Logger(subsystem: "dev.potato.mac", category: "voice")
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -94,7 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if self.agent.isRunning && self.agent.locationRequested { self.stop() }
             self.agent.resetConversation()
         }
-        let autosaveName = "Overdive"
+        let autosaveName = "Potato"
         // AppKit measures this from the right edge; 0 is rightmost. Only seeded once so a later ⌘-drag sticks.
         let positionKey = "NSStatusItem Preferred Position \(autosaveName)"
         if UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?[positionKey] == nil {

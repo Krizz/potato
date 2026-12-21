@@ -1,7 +1,7 @@
 import AVFoundation
 import os
 
-private let log = Logger(subsystem: "dev.overdive.Overdive", category: "assistant")
+private let log = Logger(subsystem: "dev.potato.mac", category: "assistant")
 
 enum AssistantError: LocalizedError {
     case noAgent, request(String), audio(String)
@@ -133,18 +133,16 @@ final class VoiceAssistant {
     static func agentID(apiKey: String, refresh: Bool) async throws -> String {
         if !refresh, let cached = UserDefaults.standard.string(forKey: Self.agentIDKey) { return cached }
         var components = URLComponents(string: "https://api.elevenlabs.io/v1/convai/agents")!
-        for name in ["potato", "Overdive"] {
-            components.queryItems = [URLQueryItem(name: "search", value: name), URLQueryItem(name: "page_size", value: "30")]
-            let (json, status) = try await Self.get(components.url!, apiKey: apiKey)
-            guard status == 200 else { throw AssistantError.request(Self.message(json, status)) }
-            let agents = json["agents"] as? [[String: Any]] ?? []
-            guard let match = agents.first(where: { ($0["name"] as? String)?.lowercased() == name.lowercased() }),
-                  let id = match["agent_id"] as? String else { continue }
-            try Task.checkCancellation()
-            UserDefaults.standard.set(id, forKey: Self.agentIDKey)
-            return id
-        }
-        throw AssistantError.noAgent
+        let name = "potato"
+        components.queryItems = [URLQueryItem(name: "search", value: name), URLQueryItem(name: "page_size", value: "30")]
+        let (json, status) = try await Self.get(components.url!, apiKey: apiKey)
+        guard status == 200 else { throw AssistantError.request(Self.message(json, status)) }
+        let agents = json["agents"] as? [[String: Any]] ?? []
+        guard let match = agents.first(where: { ($0["name"] as? String)?.lowercased() == name }),
+              let id = match["agent_id"] as? String else { throw AssistantError.noAgent }
+        try Task.checkCancellation()
+        UserDefaults.standard.set(id, forKey: Self.agentIDKey)
+        return id
     }
 
     private static func get(_ url: URL, apiKey: String) async throws -> ([String: Any], Int) {

@@ -1,4 +1,4 @@
-package dev.overdive;
+package dev.potato;
 
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
@@ -234,7 +234,7 @@ public final class Server {
             format.setInteger(MediaFormat.KEY_PRIORITY, 0);
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
             Surface surface = codec.createInputSurface();
-            VirtualDisplay display = (VirtualDisplay) mirror.invoke(null, "overdive", size[0], size[1], 0, surface);
+            VirtualDisplay display = (VirtualDisplay) mirror.invoke(null, "potato", size[0], size[1], 0, surface);
             codec.start();
             out.writeByte('S');
             out.writeInt(16);

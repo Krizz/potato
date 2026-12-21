@@ -1,7 +1,7 @@
 import AppKit
 import os
 
-private let log = Logger(subsystem: "dev.overdive.Overdive", category: "agent")
+private let log = Logger(subsystem: "dev.potato.mac", category: "agent")
 
 enum Goal {
     case text(String)

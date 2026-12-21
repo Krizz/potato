@@ -7,7 +7,7 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.overdive.Overdive</string>
+	<string>dev.potato.mac</string>
 	<key>CFBundleName</key>
 	<string>potato</string>
 	<key>CFBundlePackageType</key>
