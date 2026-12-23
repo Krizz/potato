@@ -6,10 +6,14 @@
 <p align="center">Control your Mac and Android phone by voice.</p>
 
 <p align="center">
-  Hold <strong>right ⌥</strong> to speak. Release to send. Tap to stop.
+  Hold <strong>right ⌥</strong> to speak. Release to send.
 </p>
 
-<p align="center">macOS 15+ · OpenAI or OpenRouter</p>
+<p align="center">macOS 15+ · OpenAI or OpenRouter · <a href="https://potato.superset.ee/">Website</a></p>
+
+<p align="center">
+  <img src="docs/menu-bar.png" width="650" alt="potato’s Mac menu bar with the OpenRouter model picker open">
+</p>
 
 ## Build and run
 
